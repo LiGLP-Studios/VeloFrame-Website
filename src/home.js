@@ -16,3 +16,12 @@ import('./ring/index.js').then(({ startRing }) => {
     clearTimeout(timer); timer = setTimeout(() => { note.textContent = ''; }, 5000);
   });
 }).catch(error => console.warn('No 3D here, the page works without it.', error));
+
+// The small models load shortly before they come into view.
+const pieces = [...document.querySelectorAll('[data-piece]')];
+const near = new IntersectionObserver(entries => {
+  if (!entries.some(entry => entry.isIntersecting)) return;
+  near.disconnect();
+  import('./pieces/index.js').then(({ startPieces }) => startPieces(pieces)).catch(error => console.warn('No 3D here, the page works without it.', error));
+}, { rootMargin: '900px' });
+pieces.forEach(canvas => near.observe(canvas));

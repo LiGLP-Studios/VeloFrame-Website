@@ -21,6 +21,7 @@ npm run preview   # check dist/ at http://localhost:5191
 | `en/` | English pages |
 | `404.html` | Shown for unknown addresses |
 | `src/ring/` | The 3D ring on the start page |
+| `src/pieces/` | The small models between the text: chip, gauge and plug |
 | `src/builder.js` | Builds the `buffer-start` line on the start page |
 | `src/*.css` | `tokens.css` (colors, type), `home.css`, `docs.css` |
 | `public/` | Logos and files that are served unchanged |

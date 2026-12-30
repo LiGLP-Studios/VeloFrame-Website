@@ -75,7 +75,10 @@
 
   <section class="cost" id="messwerte">
     <div class="inner">
-      <h2>1000 Felder Prozessor. Neun davon braucht VeloFrame.</h2>
+      <div class="cost__head">
+        <h2>1000 Felder Prozessor. Neun davon braucht VeloFrame.</h2>
+        <canvas class="piece piece--chip" data-piece="chip" aria-hidden="true"></canvas>
+      </div>
       <div class="cells cells--cpu" role="img" aria-label="Raster aus 1000 Feldern für die ganze Prozessorleistung. Neun Felder, also 0,9 Prozent, sind gold."><i></i></div>
       <p class="cost__text">Gemessen beim laufenden Clip-Puffer mit 1080p, 60 Bildern pro Sekunde und Ton, auf einem PC mit Core i5-6400 und RTX 3050. Ohne Ton sind es vier bis sechs Felder.</p>
 
@@ -92,16 +95,19 @@
         <p class="small">Der Vergleich hinkt etwas: VeloFrame ist nur die Engine, Medal eine ganze App mit Oberfläche. Die Werte für VeloFrame haben wir gemessen. Die für Medal nennt der Hersteller selbst auf <a href="https://medal.tv/learn/low-cpu-game-recording">medal.tv</a> und im <a href="https://support.medal.tv/support/solutions/articles/48001159800">Support-Bereich</a> (Stand November 2026), wir haben sie nicht nachgemessen. Medal ist eine Marke ihres Inhabers und steht in keiner Verbindung zu VeloFrame.</p>
       </div>
 
-      <table class="figures">
-        <caption>Und wie schnell ist das?</caption>
-        <tbody>
-          <tr><th scope="row">Erster Screenshot nach dem Start</th><td>20 ms</td></tr>
-          <tr><th scope="row">Clip speichern, je nach Modus und Grafikkarte</th><td>0,15 bis 1,2 s</td></tr>
-          <tr><th scope="row">Ton gegen Bild verschoben, im Mittel</th><td>0,7 ms</td></tr>
-          <tr><th scope="row">Last auf dem 3D-Teil der Grafikkarte</th><td>2 bis 4 %</td></tr>
-          <tr><th scope="row">Prozessor, wenn nichts aufgenommen wird</th><td>0,00 %</td></tr>
-        </tbody>
-      </table>
+      <div class="speed">
+        <canvas class="piece piece--gauge" data-piece="gauge" aria-hidden="true"></canvas>
+        <table class="figures">
+          <caption>Und wie schnell ist das?</caption>
+          <tbody>
+            <tr><th scope="row">Erster Screenshot nach dem Start</th><td>20 ms</td></tr>
+            <tr><th scope="row">Clip speichern, je nach Modus und Grafikkarte</th><td>0,15 bis 1,2 s</td></tr>
+            <tr><th scope="row">Ton gegen Bild verschoben, im Mittel</th><td>0,7 ms</td></tr>
+            <tr><th scope="row">Last auf dem 3D-Teil der Grafikkarte</th><td>2 bis 4 %</td></tr>
+            <tr><th scope="row">Prozessor, wenn nichts aufgenommen wird</th><td>0,00 %</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p><a href="/docs#messwerte">Wie wir gemessen haben</a></p>
     </div>
   </section>
@@ -110,7 +116,10 @@
     <div class="inner">
       <div class="builder__intro">
         <h2>Eine Zeile JSON startet den Puffer</h2>
-        <p>Deine App startet <code>veloframe.exe</code> und schreibt ihr diese Zeile auf stdin. Die Antwort kommt als Zeile zurück. Das klappt aus jeder Sprache, und wenn die Engine abstürzt, läuft deine App weiter. In Rust geht es auch direkt als Bibliothek.</p>
+        <div>
+          <canvas class="piece piece--plug" data-piece="plug" aria-hidden="true"></canvas>
+          <p>Deine App startet <code>veloframe.exe</code> und schreibt ihr diese Zeile auf stdin. Die Antwort kommt als Zeile zurück. Das klappt aus jeder Sprache, und wenn die Engine abstürzt, läuft deine App weiter. In Rust geht es auch direkt als Bibliothek.</p>
+        </div>
       </div>
       <form class="options" data-builder>
         <fieldset>

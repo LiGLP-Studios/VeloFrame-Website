@@ -16,6 +16,7 @@
 
 /* What it costs: every cell is one part in a thousand, or one megabyte. */
 .cost { background: var(--night); color: #fff; padding: 9rem 0 8rem; }
+.cost__head { display: grid; grid-template-columns: 1fr clamp(15rem, 26vw, 24rem); gap: 2rem; align-items: center; }
 .cost h2 { max-width: 15em; }
 .cost__text { max-width: 40rem; margin-top: 1.5rem; }
 .cells {
@@ -39,11 +40,17 @@
 /* The first 100 of 400 */
 .memory .cells--medal i { background: #a9abb5; width: 100%; height: 25%; mask-size: 4% 25%; }
 
-.figures { width: 100%; margin: 7rem 0 2rem; border-collapse: collapse; text-align: left; }
+.speed { display: grid; grid-template-columns: clamp(15rem, 28vw, 26rem) 1fr; gap: 2rem clamp(2rem, 6vw, 6rem); align-items: center; margin: 7rem 0 2rem; }
+.figures { width: 100%; border-collapse: collapse; text-align: left; }
 .figures caption { text-align: left; font-size: 1.375rem; font-weight: 700; padding-bottom: 1rem; }
 .figures th { font-weight: 400; padding: .875rem 1rem .875rem 0; }
 .figures td { text-align: right; font-weight: 750; font-stretch: 80%; font-size: 1.625rem; white-space: nowrap; }
 .figures tr + tr > * { border-top: 1px solid #44464f; }
+
+/* Small 3D models, drawn once they are close (src/pieces). */
+.piece { display: block; width: 100%; aspect-ratio: 1; opacity: 0; transition: opacity .4s; }
+.piece.is-ready { opacity: 1; }
+.piece--plug { aspect-ratio: 2; max-width: 30rem; margin-bottom: 1.5rem; }
 
 /* Build the line */
 .builder { background: var(--mist); padding: 8rem 0; }
@@ -79,7 +86,9 @@
   .cost, .builder, .more, .terms { padding-block: 5rem; }
   .cells--cpu { --columns: 25; --rows: 40; }
   .memory, .builder__intro, .terms .inner { grid-template-columns: 1fr; } .memory { margin-top: 5rem; }
-  .figures { margin-top: 5rem; } .figures td { font-size: 1.25rem; }
+  .cost__head, .speed { grid-template-columns: 1fr; } .speed { margin-top: 5rem; }
+  .piece--chip, .piece--gauge { max-width: 17rem; } .piece--chip { order: -1; }
+  .figures td { font-size: 1.25rem; }
   .options { grid-template-columns: 1fr; margin-top: 2.5rem; }
   .line { flex-direction: column; align-items: stretch; }
   .line pre { font-size: .875rem; }
