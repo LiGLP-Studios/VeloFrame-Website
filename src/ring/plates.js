@@ -55,7 +55,7 @@ export class Plates extends Group {
     const screen = new PlaneGeometry(WIDTH, HEIGHT);
     this.moments = new InstancedBufferAttribute(new Float32Array(count), 1);
     screen.setAttribute('moment', this.moments);
-    this.rims = new InstancedMesh(rimGeometry(), new MeshStandardMaterial({ metalness: 0.85, roughness: 0.32 }), count);
+    this.rims = new InstancedMesh(rimGeometry(), new MeshStandardMaterial({ metalness: 0.4, roughness: 0.35 }), count);
     this.screens = new InstancedMesh(screen, new ShaderMaterial({ ...picture, side: DoubleSide }), count);
     this.rims.frustumCulled = this.screens.frustumCulled = false;
     this.rims.setColorAt(0, new Color());

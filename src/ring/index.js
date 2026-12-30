@@ -38,7 +38,7 @@ export function startRing(canvas, scenes) {
   const shade = new Mesh(new PlaneGeometry(14, 14), new ShaderMaterial({
     transparent: true, depthWrite: false,
     vertexShader: 'varying vec2 at; void main() { at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec2 at; void main() { float d = length(at); float ring = exp(-pow((d - ${RADIUS.toFixed(1)}) / 1.0, 2.0)); float mid = exp(-pow(length(at * vec2(1.0, 2.6)) / 1.7, 2.0)); gl_FragColor = vec4(0.16, 0.07, 0.0, 0.42 * max(ring, mid)); }`,
+    fragmentShader: `varying vec2 at; void main() { float d = length(at); float ring = exp(-pow((d - ${RADIUS.toFixed(1)}) / 1.0, 2.0)); float mid = exp(-pow(length(at * vec2(1.0, 2.6)) / 1.7, 2.0)); gl_FragColor = vec4(0.16, 0.07, 0.0, 0.3 * max(ring, mid)); }`,
   }));
   shade.rotation.x = -Math.PI / 2; shade.position.y = -0.75; shade.renderOrder = -1;
   scene.add(shade, plates, hub);

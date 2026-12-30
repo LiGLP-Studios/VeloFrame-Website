@@ -2,10 +2,10 @@ import { MathUtils, Vector3 } from 'three';
 
 // One camera position per scene of the story: where it stands and what it looks at.
 const VIEWS = [
-  { from: [1.2, 5.0, 12.6], to: [0, 0.1, 0] },      // the whole ring
-  { from: [-0.9, 1.0, 6.6], to: [-3.3, 0.0, 2.0] }, // the newest frame, up close
-  { from: [0, 14.5, 4.2], to: [0, 0, 0.2] },        // from above, like a clock
-  { from: [0, 2.6, 15.5], to: [0, 1.5, 5] },        // the clip in front of the ring
+  { from: [1.2, 5.4, 14.6], to: [0, 0.1, 0] },      // the whole ring
+  { from: [-2.5, 1.5, 7.6], to: [-3.1, 0.0, 2.0] }, // the newest frame, up close
+  { from: [0, 17.5, 4.6], to: [0, 0, 0.2] },        // from above, like a clock
+  { from: [0, 3.0, 17.6], to: [0, 1.1, 5] },        // the clip in front of the ring
 ].map(view => ({ from: new Vector3(...view.from), to: new Vector3(...view.to) }));
 
 const target = new Vector3();
@@ -25,6 +25,6 @@ export function look(camera, progress, sway) {
 export function frame(camera, width, height) {
   const wide = width > 896;
   camera.aspect = width / height;
-  camera.fov = wide ? 32 : MathUtils.clamp(32 * (0.95 * height / width) / 1.1, 32, 62);
-  camera.setViewOffset(width, height, wide ? -width * 0.22 : 0, wide ? 0 : height * 0.2, width, height);
+  camera.fov = MathUtils.clamp(wide ? 32 * 1.65 * height / width : 26 * height / width, 28, 68);
+  camera.setViewOffset(width, height, wide ? -width * 0.24 : 0, wide ? 0 : height * 0.2, width, height);
 }
