@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeloFrame docs: build it in, commands, measurements</title>
+<meta name="description" content="How to build VeloFrame into your app: Rust library, separate process, every command, errors and measurements.">
+<meta name="theme-color" content="#f3b52b">
+<link rel="canonical" href="https://veloframe.liglp.de/en/docs">
+<link rel="alternate" hreflang="de" href="https://veloframe.liglp.de/docs">
+<link rel="alternate" hreflang="en" href="https://veloframe.liglp.de/en/docs">
+<link rel="alternate" hreflang="x-default" href="https://veloframe.liglp.de/docs">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://veloframe.liglp.de/en/docs">
+<meta property="og:title" content="VeloFrame docs: build it in, commands, measurements">
+<meta property="og:description" content="How to build VeloFrame into your app: Rust library, separate process, every command, errors and measurements.">
+<meta property="og:image" content="https://veloframe.liglp.de/assets/veloframe-og-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/veloframe-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/veloframe-icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/veloframe-icon-quadrat-180.png">
+<link rel="stylesheet" href="/src/docs.css">
+<script type="module" src="/src/docs.js"></script>
+</head>
+<body>
+<a class="jump" href="#inhalt">Skip to content</a>
+<header class="bar">
+  <a class="bar__name" href="/en/" translate="no"><img src="/assets/veloframe-favicon.svg" width="28" height="28" alt="">VeloFrame</a>
+  <nav aria-label="Pages">
+    <a href="/en/docs" aria-current="page">Docs</a>
+    <a href="https://github.com/LiGLP-Studios/VeloFrame">GitHub</a>
+    <a href="/docs" hreflang="de" lang="de" title="Deutsch">DE</a>
+  </nav>
+</header>
+
+<div class="manual">
+  <details class="contents" open>
+    <summary>Contents</summary>
+    <nav aria-label="Contents of the docs">
+      <a href="#overview">Overview</a>
+      <a href="#whats-new">What’s new</a>
+      <a href="#build">Build and test</a>
+      <a href="#embedding">Rust library</a>
+      <a href="#process">Separate process</a>
+      <a href="#commands">Commands</a>
+      <a href="#errors">Errors</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#clip-engine">Clip engine</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#benchmarks">Measurements</a>
+      <a href="#platforms">Platforms</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#license">License</a>
+    </nav>
+  </details>
+<main id="inhalt" tabindex="-1">
+<section id="overview">
+<h1>Build VeloFrame into your app</h1>
+<p>These docs cover version 1.1.0 on Windows 10 and 11.</p>
+<p>VeloFrame is the capture engine we wrote for ClipHub. It has no interface: hotkeys, settings and display are up to your app. VeloFrame takes finished requests and returns files and measurements.</p>
+<p>There are two ways to build it in:</p>
+<ul>
+<li><a href="#process">As a separate process.</a> Your app starts <code>veloframe.exe</code> and exchanges lines of JSON. This works from any language, and a crash of the engine does not take your app down.</li>
+<li><a href="#embedding">As a Rust library.</a> Directly through <code>veloframe::Engine</code>.</li>
+</ul>
+<p>Not included yet: capturing single windows through Windows Graphics Capture, and macOS and Linux.</p>
+</section>
+
+<section id="whats-new">
+<h2>What’s new</h2>
+<h3>Added most recently</h3>
+<ul>
+<li><strong>Recording without a fixed length:</strong> <code>record-start</code> and <code>record-stop</code>, next to the running buffer. <code>record-recover</code> rescues files after a crash.</li>
+<li><strong>Clips start at the right frame:</strong> the beginning is re-encoded, the rest is copied.</li>
+<li><strong>Separate audio tracks</strong> for game and microphone.</li>
+<li><strong>Mouse cursor in the video</strong>, switchable in the middle of a recording.</li>
+</ul>
+<h3>Version 1.1.0: less memory</h3>
+<p><strong>Less memory, same clips.</strong> With the clip buffer running, the whole engine now needs 33–38&nbsp;MB instead of 45–54&nbsp;MB (measured the way a real app uses it: <code>veloframe.exe</code> over stdin, 1080p60 with audio, screenshots and clips). Encoding, bitrate and packets are unchanged; clips look exactly as before. All numbers under <a href="#benchmarks">Benchmarks</a>.</p>
+<ul>
+<li><strong>Screen copy on the GPU:</strong> The screenshot side kept a full image per screen in system memory (8&nbsp;MB at 1080p, 33&nbsp;MB at 4K). It now stays in GPU memory; a screenshot moves only its region to the CPU, in strips of at most 1&nbsp;MB. After start: 15.9 instead of 23.7&nbsp;MB.</li>
+<li><strong>Other screens on demand:</strong> While the buffer runs, other screens are opened on the first screenshot and closed again 60&nbsp;s after the last one. Every open capture costs its own Direct3D device (6–8&nbsp;MB).</li>
+<li><strong>Last screenshot kept for 60&nbsp;s:</strong> During that time <code>copy</code> works without the file. After that it returns <code>not-cached</code> and the app reads the file itself.</li>
+<li><strong>Frame-accurate start cleans up:</strong> GPU device, second encoder and decoder (about 70&nbsp;MB while warm) are released 30&nbsp;s after the last clip instead of when the buffer stops. The decoder now detaches cleanly from the GPU device.</li>
+<li><strong>New in the API:</strong> <code>Engine::release_idle()</code> frees this memory. <code>veloframe.exe</code> calls it every 10&nbsp;s by itself; if you embed the Rust library, call it every few seconds.</li>
+</ul>
+<p><strong>The trade-off:</strong> The first clip after a pause of more than 30&nbsp;s sets up the second encoder again (0.2–0.35&nbsp;s, up to 1.7&nbsp;s under game load); clips in quick succession stay fast. The first screenshot of another screen while the buffer runs takes 100–300&nbsp;ms again to open it.</p>
+</section>
+
+<section id="build">
+<h2>Build, test, measure</h2>
+<p>VeloFrame is a Rust workspace. The release build ends up in <code>target/release/veloframe.exe</code>.</p>
+<div class="scroll" tabindex="0">
+<pre><code>cargo build --release
+cargo test --workspace
+
+<span class="c"># Benchmarks</span>
+cargo run --release -p veloframe-bench -- encode "Screenshot.png"   <span class="c"># compare encoders</span>
+cargo run --release -p veloframe-bench -- capture 20                 <span class="c"># measure real screenshots</span>
+cargo run --release -p veloframe-bench -- memory                     <span class="c"># memory after each step</span>
+cargo run --release -p veloframe-bench -- clip performance 30        <span class="c"># measure and verify the clip buffer</span>
+cargo run --release -p veloframe-bench -- clip long 60</code></pre>
+</div>
+</section>
+
+<section id="embedding">
+<h2>As a Rust library</h2>
+<p>The direct route for Rust apps. <code>warm_up()</code> opens capture up front so even the first screenshot is fast.</p>
+<div class="scroll" tabindex="0">
+<pre><code><span class="k">use</span> veloframe::{Engine, ScreenshotRequest, ImageFormat, Area, Rect};
+
+<span class="k">let mut</span> engine = Engine::new()?;
+engine.warm_up()?;                         <span class="c">// open capture up front</span>
+<span class="k">let</span> shot = engine.screenshot(&amp;ScreenshotRequest {
+    format: ImageFormat::Jpeg,
+    quality: 90,
+    cursor: <span class="k">false</span>,
+    area: Area::Window,                    <span class="c">// foreground window, otherwise the screen</span>
+    screen: Rect::new(0, 0, 2560, 1440),   <span class="c">// physical pixels</span>
+    folder: <span class="s">"C:\\Users\\Name\\Pictures\\Screenshots"</span>.into(),
+    clipboard: <span class="k">true</span>,                       <span class="c">// copied to the clipboard while encoding</span>
+})?;
+println!(<span class="s">"{} in {:.1} ms"</span>, shot.path, shot.total_ms);
+
+<span class="c">// every few seconds: release memory that has not been needed for a while</span>
+engine.release_idle();</code></pre>
+</div>
+</section>
+
+<section id="process">
+<h2>As a separate process</h2>
+<p>For Electron, Node, Python, C# and everything else: start <code>veloframe.exe</code> and send one JSON message per line on stdin. Answers arrive line by line on stdout. If the engine crashes, the host application keeps running.</p>
+<div class="scroll" tabindex="0">
+<pre><code><span class="in">→</span> {"id":1,"cmd":"screenshot","args":{"format":"png","area":"screen",
+     "screen":{"x":0,"y":0,"width":1920,"height":1080},"folder":"C:\\Pictures"}}
+
+<span class="out">←</span> {"id":1,"ok":true,"result":{"path":"C:\\Pictures\\Screenshot 2026-11-05 163141.png",
+     "width":1920,"height":1080,"captureMs":4.0,"encodeMs":25.0,"totalMs":29.0,"warm":true}}</code></pre>
+</div>
+<ol>
+<li>Start the process. VeloFrame announces itself with a <code>ready</code> event and pre-warms capture on all screens.</li>
+<li>Send requests with a unique <code>id</code>, one per line.</li>
+<li>Match answers by <code>id</code>. <code>ok</code> tells you whether it worked.</li>
+</ol>
+<p>The protocol is compatible with the previous ClipHub capture helper. ClipHub can start <code>veloframe.exe</code> instead of <code>cliphub-capture.exe</code> without changing its Electron code.</p>
+</section>
+
+<section id="commands">
+<h2>Commands</h2>
+<h3>General</h3>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">Arguments</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>ping</code></th><td></td><td><code>"pong"</code></td></tr>
+<tr><th scope="row"><code>version</code></th><td></td><td>Engine, version, active image source</td></tr>
+<tr><th scope="row"><code>system-check</code></th><td></td><td>Graphics cards, monitors, HDR, encoders, available capture paths</td></tr>
+<tr><th scope="row"><code>warm-up</code></th><td></td><td>Opens capture on all screens in advance. <code>veloframe.exe</code> does this itself on start</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Screenshots</h3>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">Arguments</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>screenshot</code></th><td><code>format</code> (<code>png</code>, <code>jpeg</code>), <code>quality</code>, <code>cursor</code>, <code>area</code> (<code>screen</code>, <code>window</code>), <code>screen</code>, <code>folder</code>, <code>clipboard</code></td><td>Path, dimensions, bytes, source and the timings <code>captureMs</code>, <code>encodeMs</code>, <code>writeMs</code>, <code>totalMs</code>, <code>clipboardMs</code></td></tr>
+<tr><th scope="row"><code>copy</code></th><td><code>path</code></td><td>Puts the last screenshot on the clipboard again. Works for 60 seconds, after that you get the error <code>not-cached</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3>Clip buffer</h3>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">Arguments</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>buffer-start</code></th><td><code>mode</code> (<code>performance</code>, <code>long</code>), <code>seconds</code>, <code>fps</code>, <code>quality</code> (<code>low</code>, <code>medium</code>, <code>high</code>, <code>ultra</code>), <code>resolution</code> (<code>native</code>, <code>1440p</code>, <code>1080p</code>, <code>720p</code>), <code>screen</code>, <code>cursor</code>. Optional: <code>codec</code> (<code>h264</code>, <code>hevc</code>), <code>storage</code> (<code>file</code>, <code>ram</code>) and <a href="#audio"><code>audio</code></a></td><td>Plan, encoder and accepted settings</td></tr>
+<tr><th scope="row"><code>buffer-status</code></th><td></td><td>Seconds and bytes in the buffer, encoded and dropped frames with the reason, encoder effort, <code>screenUpdates</code>, <code>captureRestarts</code>, <code>error</code>, <code>cursor</code>, <code>cursorError</code>, <code>recording</code> and the state of the audio</td></tr>
+<tr><th scope="row"><code>save-clip</code></th><td><code>folder</code>, optional <code>seconds</code> (otherwise the whole buffer)</td><td>Path, size, duration, frames, codec, save time, <code>audioTracks</code>, <code>start</code> (<code>reencoded</code>, <code>edit-list</code>, <code>keyframe</code>), <code>startOffsetMs</code>, <code>startEncodeMs</code></td></tr>
+<tr><th scope="row"><code>buffer-stop</code></th><td></td><td>Stops the buffer and releases memory and encoder. A running recording is finished first</td></tr>
+<tr><th scope="row"><code>cursor-set</code></th><td><code>visible</code></td><td>Mouse cursor in the video on or off from the next frame</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Recording without a fixed length</h3>
+<p>It runs next to the started buffer. <code>save-clip</code> and screenshots keep working.</p>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">Arguments</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>record-start</code></th><td><code>folder</code></td><td><code>path</code> (ends in <code>.mp4.part</code> while recording), <code>seconds</code>, <code>bytes</code>, <code>error</code></td></tr>
+<tr><th scope="row"><code>record-stop</code></th><td></td><td>Path of the finished MP4 file, size, duration, frames, codec, audio tracks. <code>error</code> is set if the recording had to end early, for example because the disk was full. Everything up to then is saved</td></tr>
+<tr><th scope="row"><code>record-recover</code></th><td><code>folder</code></td><td>Finishes recordings that were interrupted by a crash. <code>paths</code> lists the rescued files. Best called when your app starts</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="audio">Audio</h3>
+<p>The field <code>audio</code> in <code>buffer-start</code>. If you leave it out, VeloFrame records everything except your app, without a microphone and on one track.</p>
+<div class="scroll" tabindex="0">
+<pre><code>"audio": {
+  "system": "all-except-host",   <span class="c">// "all", "all-except-host", {"process": 1234} or "off"</span>
+  "microphone": "off",           <span class="c">// "off", "default" or an id from audio-devices</span>
+  "tracks": "mixed",             <span class="c">// "mixed", "separate" or "both"</span>
+  "bitrate": 128000              <span class="c">// per track: 96000, 128000, 160000 or 192000</span>
+}</code></pre>
+</div>
+<ul>
+<li><code>{"process": 1234}</code> records only this program and its child processes. It needs Windows 10 version 2004 or newer. If it is not available, VeloFrame records the whole system audio and says so in <code>buffer-status</code>.</li>
+<li>With <code>both</code>, the first track is the mix, because most players only play that one. System and microphone follow separately for editing.</li>
+<li><code>"default"</code> never opens the microphone of a Bluetooth headset, because that would make the game sound worse. You can still choose it by its id.</li>
+<li>If audio does not start, the video still runs. <code>buffer-status</code> gives the reason in <code>audio.error</code>.</li>
+</ul>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Command</th><th scope="col">Arguments</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>audio-devices</code></th><td></td><td>Inputs and outputs with <code>id</code>, <code>name</code>, <code>kind</code>, <code>default</code>, <code>bluetooth</code></td></tr>
+<tr><th scope="row"><code>audio-set</code></th><td><code>system</code>, <code>microphone</code>: <code>gain</code> (0 to 4) and <code>muted</code> each</td><td>Applies immediately, for example for push-to-talk</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="errors">
+<h2>Errors</h2>
+<p>Every error has a fixed code for your app and a message you can show your users directly. React to <code>code</code> in your code, not to the text.</p>
+<div class="scroll" tabindex="0">
+<pre><code>{"id":1,"ok":false,"error":<span class="s">"Message for the user"</span>,"code":<span class="k">"no-screen"</span>}</code></pre>
+</div>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>invalid-request</code></th><td>Request incomplete or malformed</td></tr>
+<tr><th scope="row"><code>no-screen</code></th><td>No matching screen found</td></tr>
+<tr><th scope="row"><code>capture-lost</code></th><td>Capture lost (resolution change, UAC, fullscreen switch). VeloFrame reopens once and tries again</td></tr>
+<tr><th scope="row"><code>capture-failed</code></th><td>Capture failed</td></tr>
+<tr><th scope="row"><code>save-failed</code></th><td>File could not be saved</td></tr>
+<tr><th scope="row"><code>clipboard-failed</code></th><td>Clipboard not available</td></tr>
+<tr><th scope="row"><code>not-cached</code></th><td>No screenshot in memory for <code>copy</code> (it is released 60&nbsp;s after the screenshot)</td></tr>
+<tr><th scope="row"><code>unsupported</code></th><td>Not possible on this system</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="screenshots">
+<h2>Screenshots</h2>
+<p>The flow of a screenshot request, from the call to the file:</p>
+<div class="scroll" tabindex="0">
+<pre><code>Request (Rust API or JSON line)
+  └─ ScreenshotPipeline::take                      core/pipeline.rs
+       ├─ Target: screen or foreground window
+       ├─ ScreenSource::capture -> RgbImage        Win/duplication.rs
+       │    └─ screen with the largest share of the target, D3D device on its GPU,
+       │       image stays on the GPU, only the region goes to the CPU (1 MB strips),
+       │       BGRA -> RGB (4 pixels per step), rotation handled
+       ├─ draw mouse cursor (optional)             Win/desktop.rs
+       ├─ in parallel: clipboard (own thread)      Win/clipboard.rs
+       │               encode PNG/JPEG in memory   core/codec (all cores)
+       │               then write in one go        core/screenshot.rs
+       └─ result with measurements; image stays in memory for 60 s for `copy`</code></pre>
+</div>
+<h3>Custom encoders</h3>
+<p>Both split the image into horizontal strips, one per CPU core, and join the parts into an ordinary file.</p>
+<ul>
+<li><strong>PNG:</strong> All five PNG filters are computed per row (with AVX2 when the CPU supports it), the best one wins. Then a custom DEFLATE encoder with its own Huffman code per strip. Verified lossless.</li>
+<li><strong>JPEG:</strong> Each strip is encoded separately (SIMD) and joined with restart markers. The file decodes pixel for pixel exactly like a single pass.</li>
+<li><strong>The game comes first:</strong> The helper threads run below normal priority and only use CPU time that is currently free.</li>
+</ul>
+</section>
+
+<section id="clip-engine">
+<h2>Clip engine</h2>
+<p>The clip buffer continuously captures a screen, encodes in hardware and keeps the last seconds ready. On request they are saved as MP4. Only the short beginning is re-encoded, the rest is copied.</p>
+
+<h3>Modes</h3>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col"></th><th scope="col">Performance</th><th scope="col">Long</th></tr></thead>
+<tbody>
+<tr><th scope="row">Length</th><td>5–60&nbsp;s</td><td>5–300&nbsp;s</td></tr>
+<tr><th scope="row">Codec</th><td>HEVC (if the GPU supports it), otherwise H.264</td><td>H.264 (plays everywhere)</td></tr>
+<tr><th scope="row">Bitrate 1080p60 “high”</th><td>mean 6.2 / cap 10.4&nbsp;Mbit/s, follows the content</td><td>mean 13.6 / cap 16&nbsp;Mbit/s</td></tr>
+<tr><th scope="row">Keyframe</th><td>every 2&nbsp;s</td><td>every second</td></tr>
+<tr><th scope="row">Encoder effort</th><td>85, lowered when needed</td><td>70, lowered when needed</td></tr>
+<tr><th scope="row">Buffer</th><td>temporary file</td><td>temporary file</td></tr>
+</tbody>
+</table>
+</div>
+<p>Codec and buffer location can be overridden per request (<code>codec</code>, <code>storage</code>).</p>
+
+<h3>Per-frame flow (60&nbsp;fps = every 16.7&nbsp;ms)</h3>
+<div class="scroll" tabindex="0">
+<pre><code>Desktop Duplication ─► GPU texture (only when something changed)
+        │
+GPU video processor: BGRA → NV12, BT.709, scaling ─► frame from the encoder pool
+        │
+Queue (up to 4 frames) ─► hardware encoder (NVENC / AMF / QuickSync)
+        │
+Packets ─► replay buffer (fixed ring, always a keyframe at the front)
+        │
+save-clip ─► MP4 (index at the front, only the beginning re-encoded)</code></pre>
+</div>
+
+<h3>What VeloFrame does itself</h3>
+<ul>
+<li><strong>Queue in front of the encoder:</strong> Short delays no longer cost a frame. Dropped frames under load: from 8–11&nbsp;% down to 0.4–1.6&nbsp;%.</li>
+<li><strong>Encoder effort controller:</strong> If more than 1&nbsp;% of frames are lost, VeloFrame lowers the effort while running and raises it again once there is headroom. Smooth video comes before the last percent of compression.</li>
+<li><strong>Buffer in a temporary file:</strong> Windows keeps it in the cache where possible and can give the memory back to the game at any time. It is deleted on exit, even after a crash.</li>
+<li><strong>Saving without a copy:</strong> The index is copied under the lock, the data is read afterwards while recording continues.</li>
+<li><strong>One capture for both:</strong> While the buffer runs, screenshots of that screen come from the live image (17&nbsp;ms total).</li>
+<li><strong>Audio on the same clock:</strong> game or system audio and microphone as AAC in the MP4. By default everything except the host app, optionally only the game (without Discord or Spotify) or separate tracks for editing. Measured audio-to-video offset in the clip: mean +0.7&nbsp;ms, CPU +0.4&nbsp;%.</li>
+<li><strong>Mouse cursor in the video:</strong> second input of the GPU video processor with alpha, in the same pass as the color conversion. No shader, no copy. Hotspot accurate to 1&nbsp;px, also when scaled; <code>cursor-set</code> switches within the same frame; CPU +0.007&nbsp;%.</li>
+<li><strong>Frame-accurate start:</strong> A clip starts exactly at the requested time. Only the beginning up to the next keyframe is re-encoded (decoder and encoder on the GPU), the rest is copied unchanged. Saving takes 150–530&nbsp;ms in Long mode with NVENC and 400–1210&nbsp;ms in Performance mode on Intel graphics. Without this step it was up to 140&nbsp;ms. The GPU device and encoder for it stay ready for 30&nbsp;s after a clip and are released after that.</li>
+<li><strong>Clean teardown:</strong> The encoder is drained before shutdown. 50 out of 50 start/stop runs with audio end cleanly, with no growing handle count.</li>
+</ul>
+
+<h3>Known limitations</h3>
+<ul>
+<li>One screen per buffer. Rotated screens are recorded upright, but this is not yet tested on a rotated monitor.</li>
+<li>Without a decoder for the codec (HEVC on Windows&nbsp;10 without the Store extension), an edit list sets the frame-accurate start. Chromium, VLC and editors honor it; the Windows player cannot play such clips anyway.</li>
+<li>Audio device changes are implemented but not yet measured on real hardware.</li>
+<li>Windows&nbsp;10 only plays HEVC with the “HEVC Video Extensions” from the Microsoft Store. Browsers (Chrome, Edge, Electron) play HEVC with hardware support. For maximum compatibility use <code>codec: "h264"</code>.</li>
+<li>The NVIDIA encoder does not accept B-frames (HEVC and H.264). Clips with B-frames (AMD, Intel) still play in sync in every player.</li>
+</ul>
+</section>
+
+<section id="architecture">
+<h2>Architecture</h2>
+<p>The pipeline lives platform-independently in <code>core</code>. The platform crates only implement two interfaces:</p>
+<ul>
+<li><code>ScreenSource</code> delivers an image of a desktop region (Desktop Duplication, later Windows Graphics Capture, ScreenCaptureKit, PipeWire).</li>
+<li><code>Desktop</code> delivers foreground window, mouse cursor, clipboard and timestamp.</li>
+</ul>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Folder</th><th scope="col">Crate</th><th scope="col">Contents</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>core</code></th><td><code>veloframe-core</code></td><td>Image types, interfaces, screenshot pipeline, custom encoders, clip modes, replay buffer, MP4 writer, protocol, errors</td></tr>
+<tr><th scope="row"><code>engine</code></th><td><code>veloframe</code></td><td>The engine API (<code>Engine</code>) and the <code>veloframe.exe</code> program</td></tr>
+<tr><th scope="row"><code>Win</code></th><td><code>veloframe-win</code></td><td>Desktop Duplication, mouse cursor, clipboard, system check, clip buffer (GPU capture, NV12, hardware encoder)</td></tr>
+<tr><th scope="row"><code>Mac</code></th><td><code>veloframe-mac</code></td><td>ScreenCaptureKit, VideoToolbox (in progress)</td></tr>
+<tr><th scope="row"><code>Linux</code></th><td><code>veloframe-linux</code></td><td>PipeWire, xdg-desktop-portal, X11, VAAPI (in progress)</td></tr>
+<tr><th scope="row"><code>bench</code></th><td><code>veloframe-bench</code></td><td>Benchmark tool: compare encoders, measure screenshots, memory and the clip buffer</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="benchmarks">
+<h2>Benchmarks</h2>
+<p>Release build, Intel Core i5-6400 (4 cores), RTX&nbsp;3050, Windows&nbsp;10, two monitors on two GPUs. <strong>Measured under load:</strong> other programs were already using 60–70&nbsp;% of the CPU.</p>
+<h3>Clip buffer at 1080p and 60 frames per second</h3>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Measure</th><th scope="col">Performance (30 s)</th><th scope="col">Long (60 s)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Memory, buffer only</th><td>12.7–19.6 MB</td><td>12.7–19.6 MB</td></tr>
+<tr><th scope="row">CPU without audio</th><td>0.4–0.6 %</td><td>0.5 %</td></tr>
+<tr><th scope="row">CPU with audio</th><td>0.82–0.90 %</td><td></td></tr>
+<tr><th scope="row">Graphics card, 3D engine</th><td>2–4 %</td><td></td></tr>
+<tr><th scope="row">Dropped frames under load</th><td>0.4–1.6 %</td><td>2.4 %</td></tr>
+<tr><th scope="row">Dropped frames under synthetic game load</th><td>0 %</td><td>0 %</td></tr>
+<tr><th scope="row">Saving a clip</th><td>400–1210 ms (Intel graphics)</td><td>150–530 ms (NVENC)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The synthetic game load is a test program of our own. The same measurement with a real game is still to be done.</p>
+<h3>Screenshots</h3>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Measure</th><th scope="col">Before</th><th scope="col">VeloFrame</th></tr></thead>
+<tbody>
+<tr><th scope="row">First screenshot after start</th><td>287 ms</td><td>20 ms</td></tr>
+<tr><th scope="row">Encode PNG, 1080p</th><td>25.8 ms</td><td>11.6 ms</td></tr>
+<tr><th scope="row">Encode JPEG, 1080p</th><td>42.9 ms</td><td>15.7 ms</td></tr>
+</tbody>
+</table>
+</div>
+<p>These are the best of 25 runs. Before means common encoders on one core. When other programs keep the CPU busy, the lead for PNG shrinks to between 1.1 and 1.4 times.</p>
+<h3>Memory of the whole engine</h3>
+<p><code>veloframe.exe</code>, driven the way an app drives it: screenshot, clip buffer (Performance, 30&nbsp;s, HEVC, 1080p60, system audio), two clips, a screenshot from the buffer, idle.</p>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">State</th><th scope="col">1.0.0</th><th scope="col">1.1.0</th></tr></thead>
+<tbody>
+<tr><th scope="row">After start + warm-up (2 screens)</th><td>23.7&nbsp;MB</td><td><strong>15.9&nbsp;MB</strong></td></tr>
+<tr><th scope="row">After one screenshot</th><td>29.6&nbsp;MB</td><td><strong>23.0&nbsp;MB</strong></td></tr>
+<tr><th scope="row">Buffer running, after clips and screenshots</th><td>53.5&nbsp;MB</td><td><strong>38.0&nbsp;MB</strong></td></tr>
+<tr><th scope="row">Buffer running, 75&nbsp;s idle</th><td>53.8&nbsp;MB<sup>1</sup></td><td><strong>33.0&nbsp;MB</strong></td></tr>
+<tr><th scope="row">Buffer stopped</th><td>47.5&nbsp;MB</td><td><strong>25.8&nbsp;MB</strong></td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>Task Manager value:</strong> private working set, memory used only by VeloFrame. GPU driver files shared by all programs on the same GPU are not included.</li>
+<li><strong>Long (H.264):</strong> 25–32&nbsp;MB while the buffer runs. Right after a clip briefly 75–95&nbsp;MB, because the frame-accurate start needs a second encoder and a decoder; 30&nbsp;s after the last clip back to 32–38&nbsp;MB. In 1.0.0 this memory stayed until the buffer was stopped.</li>
+<li>Memory does not grow over several start/stop rounds with clips.</li>
+<li>CPU when idle: 0.00&nbsp;%. <code>veloframe.exe</code> only checks every 10&nbsp;s whether it can release memory.</li>
+</ul>
+<p><sup>1</sup>&nbsp;Measured after 8&nbsp;s in 1.0.0; without idle release the value does not go down there.</p>
+</section>
+
+<section id="platforms">
+<h2>Platforms</h2>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col">Technology</th></tr></thead>
+<tbody>
+<tr><th scope="row">Windows 10 / 11</th><td>Available</td><td>Desktop Duplication, Media Foundation, D3D11</td></tr>
+<tr><th scope="row">macOS</th><td>In progress</td><td>ScreenCaptureKit, VideoToolbox</td></tr>
+<tr><th scope="row">Linux</th><td>In progress</td><td>PipeWire, xdg-desktop-portal, X11, VAAPI</td></tr>
+</tbody>
+</table>
+</div>
+<p>The Mac and Linux versions are still being worked on. The interfaces are the same as on Windows, so your integration won't need to change for them later.</p>
+</section>
+
+<section id="roadmap">
+<h2>Windows roadmap</h2>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Phase</th><th scope="col">Contents</th><th scope="col">Status</th></tr></thead>
+<tbody>
+<tr><th scope="row">0 · Foundation</th><td>Types, IPC protocol compatible with ClipHub</td><td>Done</td></tr>
+<tr><th scope="row">1 · Desktop Duplication</th><td>Everything the ClipHub helper can do: monitors, rotation, DPI, active window, PNG/JPEG, clipboard</td><td>Done</td></tr>
+<tr><th scope="row">Intermediate · Speed</th><td>Pre-warming, custom encoders on all cores, benchmark tool</td><td>Done</td></tr>
+<tr><th scope="row">2 · Windows Graphics Capture</th><td>Capture single windows, even when something lies on top</td><td>Planned</td></tr>
+<tr><th scope="row">3 · GPU processing</th><td>Crop and HDR → SDR via shaders</td><td>Planned</td></tr>
+<tr><th scope="row">4 · Output</th><td>WebP and metadata (time, game name, monitor)</td><td>Partly</td></tr>
+<tr><th scope="row">5 · Automatic selection</th><td>Best capture path with fallback, no screenshot fails without reason</td><td>Planned</td></tr>
+<tr><th scope="row">6 · Benchmark &amp; polish</th><td>Measure FPS loss in the game, compare with the old helper</td><td>Planned</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Targets</h3>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Metric</th><th scope="col">Target</th></tr></thead>
+<tbody>
+<tr><th scope="row">Key press to finished file, 1440p, JPEG</th><td>under 50&nbsp;ms</td></tr>
+<tr><th scope="row">Key press to finished file, 1440p, PNG</th><td>under 150&nbsp;ms</td></tr>
+<tr><th scope="row">FPS loss in the game</th><td>not measurable (under 1&nbsp;%)</td></tr>
+<tr><th scope="row">RAM when idle</th><td>under 30&nbsp;MB</td></tr>
+<tr><th scope="row">CPU when idle</th><td>close to 0&nbsp;%</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="license">
+<h2>License</h2>
+<p>The source code is open and available on <a href="https://github.com/LiGLP-Studios/VeloFrame">GitHub</a>. What you may do with it depends on how you use it:</p>
+<div class="scroll" tabindex="0">
+<table>
+<thead><tr><th scope="col">Use</th><th scope="col">What you need</th></tr></thead>
+<tbody>
+<tr><th scope="row">Private, for learning and trying out</th><td>Nothing, free</td></tr>
+<tr><th scope="row">Open-source projects</th><td>Nothing, free. The license text and the credit to LiGLP Studios have to stay in</td></tr>
+<tr><th scope="row">In a company</th><td>License from LiGLP Studios</td></tr>
+<tr><th scope="row">Apps without open source code, even free ones</th><td>License from LiGLP Studios</td></tr>
+</tbody>
+</table>
+</div>
+<p>To ask for a license, write to <a href="mailto:business@liglp.de?subject=VeloFrame%20license">business@liglp.de</a>. The <a href="https://github.com/LiGLP-Studios/VeloFrame/blob/main/LICENSE">license text</a> applies.</p>
+</section>
+</main>
+</div>
+
+<footer class="end">
+  <div class="inner">
+    <p>VeloFrame is a project by <a href="https://liglp.de" rel="author">LiGLP Studios</a>. © 2026</p>
+    <nav aria-label="More links">
+      <a href="https://cliphub.liglp.de/en.html">ClipHub</a>
+      <a href="https://discord.gg/EzJgYrmp6P">Discord</a>
+      <a href="https://github.com/LiGLP-Studios/VeloFrame-Website">Code of this page</a>
+      <a href="https://liglp.de/impressum.html">Legal notice</a>
+      <a href="https://liglp.de/datenschutz.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
