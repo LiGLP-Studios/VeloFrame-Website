@@ -24,7 +24,7 @@
   position: relative; aspect-ratio: var(--columns) / var(--rows);
 }
 .cells::before, .cells i { content: ""; position: absolute; inset: 0; background: #44464f; mask: var(--cell) 0 0 / calc(100% / var(--columns)) calc(100% / var(--rows)); }
-.cells i { background: var(--bright); mask-size: calc(100% / var(--on)) 100%; width: calc(100% / var(--columns) * var(--on)); height: calc(100% / var(--rows)); inset: auto auto 0 0; }
+.cells i { background: var(--bright); mask-size: calc(100% / var(--on)) 100%; width: calc(100% / var(--columns) * var(--on)); height: calc(100% / var(--rows)); inset: 0 auto auto 0; }
 .cells--cpu { --on: 9; margin-top: 3.5rem; }
 
 .memory { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(2rem, 6vw, 6rem); margin-top: 8rem; }
@@ -37,7 +37,7 @@
 .memory .cells--velo i { display: none; }
 .memory .cells--medal { --rows: 16; }
 /* The first 100 of 400 */
-.memory .cells--medal i { background: #a9abb5; width: 100%; height: 25%; inset: 0 auto auto 0; mask-size: 4% 25%; }
+.memory .cells--medal i { background: #a9abb5; width: 100%; height: 25%; mask-size: 4% 25%; }
 
 .figures { width: 100%; margin: 7rem 0 2rem; border-collapse: collapse; text-align: left; }
 .figures caption { text-align: left; font-size: 1.375rem; font-weight: 700; padding-bottom: 1rem; }
