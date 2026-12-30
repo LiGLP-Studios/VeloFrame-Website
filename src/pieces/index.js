@@ -9,7 +9,7 @@ import plug from './plug.glb?url';
 const MODELS = {
   chip: { file: chip, turn: -0.42, tilt: 0.16, fill: 0.86 },
   gauge: { file: gauge, turn: 0.38, tilt: 0.08, fill: 0.9 },
-  plug: { file: plug, turn: 0.45, tilt: 0.2, fill: 0.86 },
+  plug: { file: plug, turn: 0.45, tilt: 0.2, fill: 1 },
 };
 const FOV = 24;
 
@@ -40,6 +40,7 @@ export function startPieces(canvases) {
     const mixer = new AnimationMixer(model), action = mixer.clipAction(clip).setLoop(LoopOnce);
     action.clampWhenFinished = true; action.play();
     // Room for both ends of the movement.
+    mixer.update(0);
     const box = new Box3().setFromObject(model);
     mixer.update(clip.duration); box.union(new Box3().setFromObject(model));
     const size = box.getSize(new Vector3()), center = box.getCenter(new Vector3());
