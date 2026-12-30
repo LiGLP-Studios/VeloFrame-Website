@@ -21,6 +21,7 @@ p { text-wrap: pretty; }
 a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: .16em; }
 code, pre { font-family: var(--code); font-size: .875em; }
+pre code { font-size: 1em; }
 :focus-visible { outline: .1875rem solid currentColor; outline-offset: .25rem; }
 #inhalt:focus { outline: none; }
 
