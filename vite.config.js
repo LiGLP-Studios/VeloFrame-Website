@@ -6,6 +6,7 @@ export default defineConfig({
   preview: { port: 5191, strictPort: true },
   build: {
     target: 'es2022',
-    rollupOptions: { input: ['index.html', 'docs.html', 'en/index.html', 'en/docs.html'] },
+    chunkSizeWarningLimit: 700, // three.js, loaded after the text
+    rollupOptions: { input: ['index.html', 'docs.html', 'en/index.html', 'en/docs.html', '404.html'] },
   },
 });

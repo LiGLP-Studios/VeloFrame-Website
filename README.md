@@ -19,6 +19,7 @@ npm run preview   # check dist/ at http://localhost:5191
 | --- | --- |
 | `index.html`, `docs.html` | German pages |
 | `en/` | English pages |
+| `404.html` | Shown for unknown addresses |
 | `src/ring/` | The 3D ring on the start page |
 | `src/builder.js` | Builds the `buffer-start` line on the start page |
 | `src/*.css` | `tokens.css` (colors, type), `home.css`, `docs.css` |
