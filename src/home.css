@@ -9,7 +9,7 @@
 .scene { position: relative; min-height: 150svh; display: flex; align-items: center; padding: 6rem var(--edge); pointer-events: none; }
 .scene--first { min-height: 100svh; }
 .scene__text { width: min(38rem, 43vw); pointer-events: auto; }
-.scene__text p { margin-top: 1.25rem; max-width: 31rem; }
+.scene__text p { margin-top: 1.25rem; max-width: min(31rem, 33vw); }
 .scene h1 { font-size: clamp(3.5rem, 8.2vw, 8.5rem); line-height: .9; }
 .row { display: flex; flex-wrap: wrap; gap: .75rem; }
 .story__note { min-height: 1.6em; font-weight: 650; }
@@ -74,6 +74,7 @@
   .scene { align-items: flex-end; padding: 0; min-height: 140svh; }
   .scene--first { min-height: 100svh; }
   .scene__text { width: 100%; padding: 1.75rem var(--edge) 2.25rem; background: var(--gold); }
+  .scene__text p { max-width: 34rem; }
   .scene h1 { font-size: clamp(3.25rem, 15vw, 6rem); }
   .cost, .builder, .more, .terms { padding-block: 5rem; }
   .cells--cpu { --columns: 25; --rows: 40; }
