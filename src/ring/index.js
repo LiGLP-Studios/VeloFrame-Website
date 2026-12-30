@@ -1,6 +1,6 @@
 import { AmbientLight, Color, DirectionalLight, MathUtils, Matrix4, Mesh, PMREMGenerator, PerspectiveCamera, PlaneGeometry, Quaternion, Scene, ShaderMaterial, Vector3, WebGLRenderer } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { logo } from './logo.js';
+import { Logo } from './logo.js';
 import { HEIGHT, Plates, WIDTH } from './plates.js';
 import { frame, look } from './views.js';
 
@@ -25,8 +25,11 @@ function seat(age) {
 }
 
 export function startRing(canvas, scenes) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
   const scene = new Scene(), camera = new PerspectiveCamera(32, 1, 0.1, 60);
+  // The glass shows what is behind it, so the page color has to be part of the scene.
+  scene.background = new Color(getComputedStyle(canvas.closest('.story')).backgroundColor);
+  renderer.transmissionResolutionScale = 0.6;
   const generator = new PMREMGenerator(renderer);
   scene.environment = generator.fromScene(new RoomEnvironment(), 0.03).texture;
   generator.dispose();
@@ -34,7 +37,8 @@ export function startRing(canvas, scenes) {
   const sun = new DirectionalLight('#fff3d6', 2.2); sun.position.set(-4, 8, 6);
   scene.add(sun, new AmbientLight('#ffffff', 0.25));
 
-  const plates = new Plates(SLOTS + COPIES), hub = logo(2.9);
+  const plates = new Plates(SLOTS + COPIES), hub = new Logo(2.7);
+  hub.position.y = 0.55;
   const shade = new Mesh(new PlaneGeometry(14, 14), new ShaderMaterial({
     transparent: true, depthWrite: false,
     vertexShader: 'varying vec2 at; void main() { at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -44,6 +48,7 @@ export function startRing(canvas, scenes) {
   scene.add(shade, plates, hub);
 
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  hub.load(!calm.matches).then(() => { if (visible) draw(performance.now()); }).catch(error => console.warn('The ring runs without its logo.', error));
   const pointer = { x: 0, y: 0 }, sway = { x: 0, y: 0 };
   let recorded = SLOTS + 20;  // frames since the start
   let clipFrom = recorded, clip = 0, pressed = -Infinity, before = 0, visible = false;
@@ -102,7 +107,8 @@ export function startRing(canvas, scenes) {
       plates.set(SLOTS + i, matrix.compose(spot, turn, size), tint.copy(DARK).lerp(GOLD, own), born * 1.7);
     }
     plates.commit();
-    hub.rotation.y = 0.35 + sway.x * 0.35;
+    hub.update(step);
+    hub.rotation.y = 0.3 + sway.x * 0.35;
     look(camera, at, sway);
     renderer.render(scene, camera);
   }

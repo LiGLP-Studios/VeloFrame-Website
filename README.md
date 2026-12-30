@@ -27,7 +27,7 @@ npm run preview   # check dist/ at http://localhost:5191
 
 ## The ring
 
-The ring on the start page works like VeloFrame's clip buffer: new frames come in at the front, the oldest ones drop out, and saving a clip takes a copy of the newest frames while recording goes on. Everything in it is made in code. The pictures on the frames are drawn by a shader, one moment further on each frame.
+The ring on the start page works like VeloFrame's clip buffer: new frames come in at the front, the oldest ones drop out, and saving a clip takes a copy of the newest frames while recording goes on. The frames are made in code, the logo in the middle is a model (`velo_logo.glb`). The pictures on the frames are drawn by a shader, one moment further on each frame.
 
 It only renders while it is visible. With "reduce motion" turned on it stands still, and without WebGL the page works without it.
 
