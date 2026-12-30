@@ -26,5 +26,5 @@ export function frame(camera, width, height) {
   const wide = width > 896;
   camera.aspect = width / height;
   camera.fov = MathUtils.clamp(wide ? 32 * 1.65 * height / width : 26 * height / width, 28, 68);
-  camera.setViewOffset(width, height, wide ? -width * 0.24 : 0, wide ? 0 : height * 0.2, width, height);
+  camera.setViewOffset(width, height, wide ? -width * 0.24 : 0, wide ? 0 : height * 0.245, width, height);
 }
