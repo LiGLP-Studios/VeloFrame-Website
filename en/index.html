@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeloFrame, the capture engine for your app</title>
+<meta name="description" content="VeloFrame captures screenshots, clips and videos on Windows while using less than 1 % CPU. Made to be built into your app, with open source code.">
+<meta name="theme-color" content="#f3b52b">
+<link rel="canonical" href="https://veloframe.liglp.de/en/">
+<link rel="alternate" hreflang="de" href="https://veloframe.liglp.de/">
+<link rel="alternate" hreflang="en" href="https://veloframe.liglp.de/en/">
+<link rel="alternate" hreflang="x-default" href="https://veloframe.liglp.de/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://veloframe.liglp.de/en/">
+<meta property="og:title" content="VeloFrame, the capture engine for your app">
+<meta property="og:description" content="Screenshots, clips and videos on Windows, with less than 1 % CPU.">
+<meta property="og:image" content="https://veloframe.liglp.de/assets/veloframe-og-1200x630.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/veloframe-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/veloframe-icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/veloframe-icon-quadrat-180.png">
+<link rel="stylesheet" href="/src/home.css">
+<script type="module" src="/src/home.js"></script>
+</head>
+<body>
+<a class="jump" href="#inhalt">Skip to content</a>
+<header class="bar">
+  <a class="bar__name" href="/en/" translate="no"><img src="/assets/veloframe-favicon.svg" width="28" height="28" alt="">VeloFrame</a>
+  <nav aria-label="Pages">
+    <a href="#benchmarks">Measurements</a>
+    <a href="/en/docs">Docs</a>
+    <a href="https://github.com/LiGLP-Studios/VeloFrame">GitHub</a>
+    <a href="/" hreflang="de" lang="de" title="Deutsch">DE</a>
+  </nav>
+</header>
+
+<main id="inhalt" tabindex="-1">
+  <div class="story" id="engine">
+    <div class="story__track"><canvas class="story__ring" aria-hidden="true"></canvas></div>
+
+    <section class="scene scene--first">
+      <div class="scene__text">
+        <h1>The capture engine for your app</h1>
+        <p>VeloFrame makes screenshots, clips and videos. It has no interface of its own: your app says when, VeloFrame captures. It already runs in ClipHub.</p>
+        <p class="row"><a class="button" href="/en/docs">Read the docs</a><button class="button button--line" type="button" data-save>Save a clip</button></p>
+        <p class="story__note" role="status" data-saved="Copied: the newest 9 frames. The ring keeps running."></p>
+      </div>
+    </section>
+
+    <section class="scene" id="pipeline">
+      <div class="scene__text">
+        <h2>A new frame comes in</h2>
+        <p>Windows hands over the screen right on the graphics card. The frame stays there: size, colors and mouse cursor are done in one go, then the card’s encoder turns it into video.</p>
+        <p>At 60 frames per second there are 16.7 milliseconds for each one.</p>
+      </div>
+    </section>
+
+    <section class="scene">
+      <div class="scene__text">
+        <h2>The oldest makes room</h2>
+        <p>The last seconds sit in a ring. A frame is added at the front, one drops out at the back. Nothing piles up, no matter how long the PC runs.</p>
+        <p>You decide how far back the ring reaches: 5 seconds to 5 minutes.</p>
+      </div>
+    </section>
+
+    <section class="scene">
+      <div class="scene__text">
+        <h2>A clip is a copy</h2>
+        <p>When you save, VeloFrame writes the seconds you want into an MP4 file. Only the short beginning is encoded again, so the clip starts at the right frame. Everything after that is taken over unchanged.</p>
+        <p>Recording goes on in the meantime.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="cost" id="benchmarks">
+    <div class="inner">
+      <h2>1000 squares of CPU. VeloFrame uses nine of them.</h2>
+      <div class="cells cells--cpu" role="img" aria-label="Grid of 1000 squares for the whole CPU. Nine squares, or 0.9 percent, are gold."><i></i></div>
+      <p class="cost__text">Measured with the clip buffer running at 1080p, 60 frames per second and with audio, on a PC with a Core i5-6400 and an RTX 3050. Without audio it is four to six squares.</p>
+
+      <div class="memory" id="comparison">
+        <h3>Memory while capturing, one square per megabyte</h3>
+        <div class="memory__side">
+          <p><b>VeloFrame</b> 33 to 38 MB</p>
+          <div class="cells cells--velo" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="memory__side">
+          <p><b>Medal</b> 100 to 400 MB</p>
+          <div class="cells cells--medal" aria-hidden="true"><i></i></div>
+        </div>
+        <p class="small">This comparison is not quite even: VeloFrame is only the engine, Medal is a whole app with an interface. We measured the values for VeloFrame. The ones for Medal come from its maker, on <a href="https://medal.tv/learn/low-cpu-game-recording">medal.tv</a> and in the <a href="https://support.medal.tv/support/solutions/articles/48001159800">support area</a> (as of November 2026), and we have not measured them ourselves. Medal is a trademark of its owner and not connected to VeloFrame.</p>
+      </div>
+
+      <table class="figures">
+        <caption>And how fast is it?</caption>
+        <tbody>
+          <tr><th scope="row">First screenshot after start</th><td>20 ms</td></tr>
+          <tr><th scope="row">Saving a clip, depending on mode and graphics card</th><td>0.15 to 1.2 s</td></tr>
+          <tr><th scope="row">Audio offset from video, on average</th><td>0.7 ms</td></tr>
+          <tr><th scope="row">Load on the 3D part of the graphics card</th><td>2 to 4 %</td></tr>
+          <tr><th scope="row">CPU when nothing is being captured</th><td>0.00 %</td></tr>
+        </tbody>
+      </table>
+      <p><a href="/en/docs#benchmarks">How we measured</a></p>
+    </div>
+  </section>
+
+  <section class="builder" id="developers">
+    <div class="inner">
+      <div class="builder__intro">
+        <h2>One line of JSON starts the buffer</h2>
+        <p>Your app starts <code>veloframe.exe</code> and writes this line to its stdin. The answer comes back as a line. That works from any language, and if the engine crashes, your app keeps running. In Rust you can also use it directly as a library.</p>
+      </div>
+      <form class="options" data-builder>
+        <fieldset>
+          <legend>Mode</legend>
+          <label><input type="radio" name="mode" value="performance" checked> Performance, uses the least</label>
+          <label><input type="radio" name="mode" value="long"> Long, for long clips</label>
+        </fieldset>
+        <label class="options__range">Length <output name="duration">30 seconds</output><input type="range" name="seconds" min="5" max="60" step="5" value="30"></label>
+        <label>Resolution
+          <select name="resolution"><option value="native">same as the screen</option><option>1440p</option><option>1080p</option><option>720p</option></select>
+        </label>
+        <label>Audio
+          <select name="system"><option value="all-except-host">everything except your app</option><option value="all">everything</option><option value="process">one program only</option><option value="off">no audio</option></select>
+        </label>
+        <fieldset>
+          <legend>Extras</legend>
+          <label><input type="checkbox" name="microphone"> Microphone on its own track</label>
+          <label><input type="checkbox" name="cursor" checked> Mouse cursor in the picture</label>
+        </fieldset>
+      </form>
+      <div class="line">
+        <pre tabindex="0" aria-label="Finished line"><code data-line>{"id":1,"cmd":"buffer-start","args":{"mode":"performance","seconds":30,"fps":60,"screen":{"x":0,"y":0,"width":1920,"height":1080}}}</code></pre>
+        <button class="button" type="button" data-copy="Copied">Copy line</button>
+      </div>
+      <p><a href="/en/docs#commands">All commands in the docs</a></p>
+    </div>
+  </section>
+
+  <section class="more">
+    <div class="inner">
+      <h2>More than clips</h2>
+      <div class="more__list">
+        <div><h3>Recording with no end</h3><p>Press start, press stop, as long as you like in between. The clip buffer keeps running next to it. If the PC crashes halfway, VeloFrame can finish the file the next time.</p></div>
+        <div><h3>Screenshots</h3><p>Of the whole screen or the active window, as PNG or JPEG. If you want, the picture goes straight to the clipboard.</p></div>
+        <div><h3>Audio in tracks</h3><p>Game and microphone together, or apart for editing. You can also record only the game and leave out Discord and music.</p></div>
+        <div><h3>Mouse cursor on request</h3><p>One command shows or hides it, from the next frame on and without interrupting the recording.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="terms">
+    <div class="inner">
+      <div id="platforms">
+        <h2>Runs on Windows</h2>
+        <p>Windows 10 and 11, with graphics cards from NVIDIA, AMD and Intel. macOS and Linux are in the works, there is nothing to try out yet.</p>
+        <p><a href="/en/docs#platforms">State of the platforms</a></p>
+      </div>
+      <div id="license">
+        <h2>Free for private use</h2>
+        <p>The source code is open. Private use, learning and open-source projects cost nothing. For companies and for apps without open source code you need a license from LiGLP Studios.</p>
+        <p><a href="mailto:business@liglp.de?subject=VeloFrame%20license">Ask for a license</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="end">
+  <div class="inner">
+    <p>VeloFrame is a project by <a href="https://liglp.de" rel="author">LiGLP Studios</a>. © 2026</p>
+    <nav aria-label="More links">
+      <a href="https://cliphub.liglp.de/en.html">ClipHub</a>
+      <a href="https://discord.gg/EzJgYrmp6P">Discord</a>
+      <a href="https://github.com/LiGLP-Studios/VeloFrame-Website">Code of this page</a>
+      <a href="https://liglp.de/impressum.html">Legal notice</a>
+      <a href="https://liglp.de/datenschutz.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
