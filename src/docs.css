@@ -1,0 +1,44 @@
+@import "./tokens.css";
+
+body { background: #fff; }
+.bar { background: var(--gold); }
+.bar [aria-current] { text-decoration: underline; text-decoration-thickness: .16em; text-underline-offset: .35em; }
+
+.manual { display: grid; grid-template-columns: 15rem minmax(0, 50rem); gap: clamp(2rem, 6vw, 7rem); max-width: 90rem; margin: 0 auto; padding: 0 var(--edge); }
+.contents { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding: 4.5rem 0 2rem; }
+.contents summary { font-weight: 750; cursor: pointer; }
+.contents nav { margin-top: .75rem; }
+.contents a { display: block; padding: .3125rem 0; font-size: 1rem; text-decoration: none; color: #4b4d57; }
+.contents a:hover { color: var(--ink); text-decoration: underline; }
+.contents .is-here { color: var(--ink); font-weight: 750; }
+
+main { padding: 4rem 0 7rem; }
+main section + section { margin-top: 6rem; }
+main section, main h3 { scroll-margin-top: 2rem; }
+main h1 { font-size: clamp(3rem, 6.5vw, 5.5rem); margin-bottom: 2rem; }
+main h2 { font-size: clamp(2.5rem, 4.5vw, 3.75rem); margin-bottom: 1.5rem; }
+main h3 { margin: 2.75rem 0 .75rem; }
+main p { margin: 1rem 0; max-width: 42rem; }
+main :is(ul, ol) { margin: 1rem 0; padding-left: 1.25rem; max-width: 42rem; }
+main li { margin: .5rem 0; }
+main li::marker { font-weight: 700; }
+main :not(pre) > code { background: var(--mist); padding: .1em .3em; border-radius: .25em; overflow-wrap: break-word; }
+
+.scroll { overflow-x: auto; margin: 1.5rem 0; }
+.scroll pre { width: max-content; min-width: 100%; padding: 1.25rem 1.5rem; border-radius: .5rem; background: var(--night); color: #f1f1f3; line-height: 1.65; }
+.scroll .c { color: #a9abb5; } .scroll :is(.k, .in, .out) { color: var(--bright); } .scroll .s { color: #ffe7a1; }
+table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
+table :is(th, td) { padding: .75rem 1.25rem .75rem 0; text-align: left; vertical-align: top; font-weight: 400; }
+table thead th { font-weight: 750; border-bottom: .125rem solid var(--ink); }
+table tbody tr + tr > * { border-top: 1px solid #cfd0d6; }
+table tbody th { font-weight: 600; min-width: 9rem; }
+table tbody th code { white-space: nowrap; }
+
+@media (max-width: 56rem) {
+  .manual { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .contents { position: static; max-height: none; padding: 1.5rem 0 1rem; border-bottom: 1px solid #cfd0d6; }
+  .contents nav { columns: 2; }
+  main { padding-top: 2.5rem; }
+  main section + section { margin-top: 4rem; }
+  table { min-width: 34rem; }
+}
