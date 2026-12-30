@@ -29,7 +29,6 @@ export function startRing(canvas, scenes) {
   const scene = new Scene(), camera = new PerspectiveCamera(32, 1, 0.1, 60);
   // The glass shows what is behind it, so the page color has to be part of the scene.
   scene.background = new Color(getComputedStyle(canvas.closest('.story')).backgroundColor);
-  renderer.transmissionResolutionScale = 0.6;
   const generator = new PMREMGenerator(renderer);
   scene.environment = generator.fromScene(new RoomEnvironment(), 0.03).texture;
   generator.dispose();
@@ -52,6 +51,7 @@ export function startRing(canvas, scenes) {
   const pointer = { x: 0, y: 0 }, sway = { x: 0, y: 0 };
   let recorded = SLOTS + 20;  // frames since the start
   let clipFrom = recorded, clip = 0, pressed = -Infinity, before = 0, visible = false;
+  let slow = false, frames = 0, spent = 0; // a graphics card that cannot keep up gets fewer pixels
 
   addEventListener('pointermove', event => {
     if (event.pointerType !== 'mouse') return;
@@ -60,7 +60,8 @@ export function startRing(canvas, scenes) {
 
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    // Finer than the screen, because three.js softens what is behind glass.
+    renderer.setPixelRatio(slow ? 1 : MathUtils.clamp(devicePixelRatio, 1.5, 2));
     renderer.setSize(width, height, false);
     frame(camera, width, height);
   }
@@ -70,6 +71,14 @@ export function startRing(canvas, scenes) {
     const middle = innerHeight / 2, centers = scenes.map(element => { const box = element.getBoundingClientRect(); return box.top + box.height / 2; });
     for (let i = 1; i < centers.length; i++) if (centers[i] > middle) return MathUtils.clamp(i - 1 + (middle - centers[i - 1]) / (centers[i] - centers[i - 1]), 0, 3);
     return centers.length - 1;
+  }
+
+  function watch(passed) {
+    if (slow || passed > 250) return; // a pause, not a slow frame
+    spent += passed;
+    if (++frames < 60) return;
+    if (spent / frames > 45) { slow = true; resize(); }
+    frames = spent = 0;
   }
 
   function draw(time) {
@@ -117,7 +126,7 @@ export function startRing(canvas, scenes) {
   // Nothing to see, nothing to do: the loop stops as soon as the ring is off screen.
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting; before = performance.now();
-    renderer.setAnimationLoop(visible ? draw : null);
+    renderer.setAnimationLoop(visible ? time => { watch(time - before); draw(time); } : null);
   }).observe(canvas);
 
   return { save() { pressed = performance.now(); clip = 0; } };
