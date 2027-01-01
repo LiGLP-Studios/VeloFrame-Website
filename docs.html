@@ -68,7 +68,7 @@
 
 <section id="neu">
 <h2>Neuerungen</h2>
-<h3>Zuletzt dazugekommen</h3>
+<h3>Davor dazugekommen</h3>
 <ul>
 <li><strong>Aufnahme ohne feste Länge:</strong> <code>record-start</code> und <code>record-stop</code>, neben dem laufenden Puffer. <code>record-recover</code> rettet Dateien nach einem Absturz.</li>
 <li><strong>Clips beginnen beim richtigen Bild:</strong> Der Anfang wird neu kodiert, der Rest kopiert.</li>
@@ -138,7 +138,7 @@ engine.release_idle();</code></pre>
      "width":1920,"height":1080,"captureMs":4.0,"encodeMs":25.0,"totalMs":29.0,"warm":true}}</code></pre>
 </div>
 <ol>
-<li>Prozess starten. VeloFrame meldet sich mit einem <code>ready</code>-Event und wärmt die Aufnahme auf allen Bildschirmen vor.</li>
+<li>Prozess starten. VeloFrame meldet sich mit einem <code>ready</code>-Event und nimmt sofort Anfragen an. Kommt 500&nbsp;ms lang keine, wärmt es die Aufnahme auf allen Bildschirmen vor.</li>
 <li>Anfragen mit einer eindeutigen <code>id</code> schicken, eine pro Zeile.</li>
 <li>Antworten über die <code>id</code> zuordnen. <code>ok</code> sagt, ob es geklappt hat.</li>
 </ol>
@@ -155,7 +155,7 @@ engine.release_idle();</code></pre>
 <tr><th scope="row"><code>ping</code></th><td></td><td><code>"pong"</code></td></tr>
 <tr><th scope="row"><code>version</code></th><td></td><td>Engine, Version, aktive Bildquelle</td></tr>
 <tr><th scope="row"><code>system-check</code></th><td></td><td>Grafikkarten, Monitore, HDR, Encoder, verfügbare Aufnahmewege</td></tr>
-<tr><th scope="row"><code>warm-up</code></th><td></td><td>Öffnet die Aufnahme auf allen Bildschirmen vorab. <code>veloframe.exe</code> macht das beim Start selbst</td></tr>
+<tr><th scope="row"><code>warm-up</code></th><td></td><td>Öffnet die Aufnahme auf allen Bildschirmen vorab. <code>veloframe.exe</code> macht das selbst, sobald 500&nbsp;ms keine Anfrage kam</td></tr>
 </tbody>
 </table>
 </div>
@@ -176,7 +176,7 @@ engine.release_idle();</code></pre>
 <tbody>
 <tr><th scope="row"><code>buffer-start</code></th><td><code>mode</code> (<code>performance</code>, <code>long</code>), <code>seconds</code>, <code>fps</code>, <code>quality</code> (<code>low</code>, <code>medium</code>, <code>high</code>, <code>ultra</code>), <code>resolution</code> (<code>native</code>, <code>1440p</code>, <code>1080p</code>, <code>720p</code>), <code>screen</code>, <code>cursor</code>. Wenn du willst auch <code>codec</code> (<code>h264</code>, <code>hevc</code>), <code>storage</code> (<code>file</code>, <code>ram</code>) und <a href="#ton"><code>audio</code></a></td><td>Plan, Encoder und übernommene Einstellungen</td></tr>
 <tr><th scope="row"><code>buffer-status</code></th><td></td><td>Sekunden und Bytes im Puffer, kodierte und verlorene Bilder mit Grund, Encoder-Aufwand, <code>screenUpdates</code>, <code>captureRestarts</code>, <code>error</code>, <code>cursor</code>, <code>cursorError</code>, <code>recording</code> und der Zustand des Tons</td></tr>
-<tr><th scope="row"><code>save-clip</code></th><td><code>folder</code>, auf Wunsch <code>seconds</code> (sonst der ganze Puffer)</td><td>Pfad, Größe, Dauer, Bilder, Codec, Speicherzeit, <code>audioTracks</code>, <code>start</code> (<code>reencoded</code>, <code>edit-list</code>, <code>keyframe</code>), <code>startOffsetMs</code>, <code>startEncodeMs</code></td></tr>
+<tr><th scope="row"><code>save-clip</code></th><td><code>folder</code>, auf Wunsch <code>seconds</code> (sonst der ganze Puffer)</td><td>Pfad, Größe, Dauer, Bilder, Codec, Speicherzeit, <code>audioTracks</code>, <code>start</code> (<code>reencoded</code>, <code>edit-list</code>, <code>keyframe</code>), <code>startOffsetMs</code>, <code>startEncodeMs</code>. Solange gespeichert wird, endet die Datei auf <code>.mp4.part</code></td></tr>
 <tr><th scope="row"><code>buffer-stop</code></th><td></td><td>Stoppt den Puffer und gibt Speicher und Encoder frei. Eine laufende Aufnahme wird vorher fertiggestellt</td></tr>
 <tr><th scope="row"><code>cursor-set</code></th><td><code>visible</code></td><td>Mauszeiger im Video ab dem nächsten Bild ein oder aus</td></tr>
 </tbody>
@@ -235,7 +235,7 @@ engine.release_idle();</code></pre>
 <tr><th scope="row"><code>no-screen</code></th><td>Kein passender Bildschirm gefunden</td></tr>
 <tr><th scope="row"><code>capture-lost</code></th><td>Aufnahme verloren (Auflösungswechsel, UAC, Vollbildwechsel). VeloFrame öffnet einmal neu und versucht es noch mal</td></tr>
 <tr><th scope="row"><code>capture-failed</code></th><td>Aufnahme fehlgeschlagen</td></tr>
-<tr><th scope="row"><code>save-failed</code></th><td>Datei konnte nicht gespeichert werden</td></tr>
+<tr><th scope="row"><code>save-failed</code></th><td>Datei konnte nicht gespeichert werden, etwa weil das Laufwerk voll ist</td></tr>
 <tr><th scope="row"><code>clipboard-failed</code></th><td>Zwischenablage nicht verfügbar</td></tr>
 <tr><th scope="row"><code>not-cached</code></th><td>Für <code>copy</code> liegt kein Screenshot im Speicher (er wird 60&nbsp;s nach dem Screenshot freigegeben)</td></tr>
 <tr><th scope="row"><code>unsupported</code></th><td>Auf diesem System nicht möglich</td></tr>
@@ -366,6 +366,7 @@ save-clip ─► MP4 (Index vorne, nur der Anfang neu kodiert)</code></pre>
 </tbody>
 </table>
 </div>
+<p>Das Schreiben der MP4-Datei selbst: seit 1.2.0 130&nbsp;ms für 100&nbsp;MB, vorher 274&nbsp;ms (<code>veloframe-bench mp4</code>, bester Lauf).</p>
 <p>Die künstliche Spiel-Last ist ein eigenes Testprogramm. Mit einem echten Spiel steht diese Messung noch aus.</p>
 <h3>Screenshots</h3>
 <div class="scroll" tabindex="0">

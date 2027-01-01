@@ -68,7 +68,7 @@
 
 <section id="whats-new">
 <h2>What’s new</h2>
-<h3>Added most recently</h3>
+<h3>Added before that</h3>
 <ul>
 <li><strong>Recording without a fixed length:</strong> <code>record-start</code> and <code>record-stop</code>, next to the running buffer. <code>record-recover</code> rescues files after a crash.</li>
 <li><strong>Clips start at the right frame:</strong> the beginning is re-encoded, the rest is copied.</li>
@@ -138,7 +138,7 @@ engine.release_idle();</code></pre>
      "width":1920,"height":1080,"captureMs":4.0,"encodeMs":25.0,"totalMs":29.0,"warm":true}}</code></pre>
 </div>
 <ol>
-<li>Start the process. VeloFrame announces itself with a <code>ready</code> event and pre-warms capture on all screens.</li>
+<li>Start the process. VeloFrame announces itself with a <code>ready</code> event and accepts requests right away. If none arrives for 500&nbsp;ms, it pre-warms capture on all screens.</li>
 <li>Send requests with a unique <code>id</code>, one per line.</li>
 <li>Match answers by <code>id</code>. <code>ok</code> tells you whether it worked.</li>
 </ol>
@@ -155,7 +155,7 @@ engine.release_idle();</code></pre>
 <tr><th scope="row"><code>ping</code></th><td></td><td><code>"pong"</code></td></tr>
 <tr><th scope="row"><code>version</code></th><td></td><td>Engine, version, active image source</td></tr>
 <tr><th scope="row"><code>system-check</code></th><td></td><td>Graphics cards, monitors, HDR, encoders, available capture paths</td></tr>
-<tr><th scope="row"><code>warm-up</code></th><td></td><td>Opens capture on all screens in advance. <code>veloframe.exe</code> does this itself on start</td></tr>
+<tr><th scope="row"><code>warm-up</code></th><td></td><td>Opens capture on all screens in advance. <code>veloframe.exe</code> does this itself once no request has arrived for 500&nbsp;ms</td></tr>
 </tbody>
 </table>
 </div>
@@ -176,7 +176,7 @@ engine.release_idle();</code></pre>
 <tbody>
 <tr><th scope="row"><code>buffer-start</code></th><td><code>mode</code> (<code>performance</code>, <code>long</code>), <code>seconds</code>, <code>fps</code>, <code>quality</code> (<code>low</code>, <code>medium</code>, <code>high</code>, <code>ultra</code>), <code>resolution</code> (<code>native</code>, <code>1440p</code>, <code>1080p</code>, <code>720p</code>), <code>screen</code>, <code>cursor</code>. Optional: <code>codec</code> (<code>h264</code>, <code>hevc</code>), <code>storage</code> (<code>file</code>, <code>ram</code>) and <a href="#audio"><code>audio</code></a></td><td>Plan, encoder and accepted settings</td></tr>
 <tr><th scope="row"><code>buffer-status</code></th><td></td><td>Seconds and bytes in the buffer, encoded and dropped frames with the reason, encoder effort, <code>screenUpdates</code>, <code>captureRestarts</code>, <code>error</code>, <code>cursor</code>, <code>cursorError</code>, <code>recording</code> and the state of the audio</td></tr>
-<tr><th scope="row"><code>save-clip</code></th><td><code>folder</code>, optional <code>seconds</code> (otherwise the whole buffer)</td><td>Path, size, duration, frames, codec, save time, <code>audioTracks</code>, <code>start</code> (<code>reencoded</code>, <code>edit-list</code>, <code>keyframe</code>), <code>startOffsetMs</code>, <code>startEncodeMs</code></td></tr>
+<tr><th scope="row"><code>save-clip</code></th><td><code>folder</code>, optional <code>seconds</code> (otherwise the whole buffer)</td><td>Path, size, duration, frames, codec, save time, <code>audioTracks</code>, <code>start</code> (<code>reencoded</code>, <code>edit-list</code>, <code>keyframe</code>), <code>startOffsetMs</code>, <code>startEncodeMs</code>. While it is being saved, the file ends in <code>.mp4.part</code></td></tr>
 <tr><th scope="row"><code>buffer-stop</code></th><td></td><td>Stops the buffer and releases memory and encoder. A running recording is finished first</td></tr>
 <tr><th scope="row"><code>cursor-set</code></th><td><code>visible</code></td><td>Mouse cursor in the video on or off from the next frame</td></tr>
 </tbody>
@@ -235,7 +235,7 @@ engine.release_idle();</code></pre>
 <tr><th scope="row"><code>no-screen</code></th><td>No matching screen found</td></tr>
 <tr><th scope="row"><code>capture-lost</code></th><td>Capture lost (resolution change, UAC, fullscreen switch). VeloFrame reopens once and tries again</td></tr>
 <tr><th scope="row"><code>capture-failed</code></th><td>Capture failed</td></tr>
-<tr><th scope="row"><code>save-failed</code></th><td>File could not be saved</td></tr>
+<tr><th scope="row"><code>save-failed</code></th><td>File could not be saved, for example because the drive is full</td></tr>
 <tr><th scope="row"><code>clipboard-failed</code></th><td>Clipboard not available</td></tr>
 <tr><th scope="row"><code>not-cached</code></th><td>No screenshot in memory for <code>copy</code> (it is released 60&nbsp;s after the screenshot)</td></tr>
 <tr><th scope="row"><code>unsupported</code></th><td>Not possible on this system</td></tr>
@@ -366,6 +366,7 @@ save-clip ─► MP4 (index at the front, only the beginning re-encoded)</code><
 </tbody>
 </table>
 </div>
+<p>Writing the MP4 file itself: 130&nbsp;ms for 100&nbsp;MB since 1.2.0, 274&nbsp;ms before (<code>veloframe-bench mp4</code>, best run).</p>
 <p>The synthetic game load is a test program of our own. The same measurement with a real game is still to be done.</p>
 <h3>Screenshots</h3>
 <div class="scroll" tabindex="0">
