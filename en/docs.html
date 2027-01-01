@@ -56,7 +56,7 @@
 <main id="inhalt" tabindex="-1">
 <section id="overview">
 <h1>Build VeloFrame into your app</h1>
-<p>These docs cover version 1.1.0 on Windows 10 and 11.</p>
+<p>These docs cover version 1.2.0 on Windows 10 and 11.</p>
 <p>VeloFrame is the capture engine we wrote for ClipHub. It has no interface: hotkeys, settings and display are up to your app. VeloFrame takes finished requests and returns files and measurements.</p>
 <p>There are two ways to build it in:</p>
 <ul>
@@ -68,6 +68,20 @@
 
 <section id="whats-new">
 <h2>What’s new</h2>
+<!-- release 1.2.0 -->
+<h3>Version 1.2.0: faster and more reliable</h3>
+<p><strong>Clips are written faster, the engine answers right after start,</strong> and the cases in which a clip ended up broken or with a gap are fixed. Ready-built download on <a href="https://github.com/LiGLP-Studios/VeloFrame/releases/tag/v1.2.0">GitHub</a>.</p>
+<ul>
+<li><strong>Written in less than half the time:</strong> 130&nbsp;ms instead of 274&nbsp;ms for a 100&nbsp;MB MP4 file (<code>veloframe-bench mp4</code>, MP4 writer only).</li>
+<li><strong>Answers right after start:</strong> Before, the engine opened every screen first, which took about 0.7&nbsp;s and more than 3&nbsp;s with the display asleep. Now it warms up once no request has arrived for 500&nbsp;ms and the buffer is not running.</li>
+<li><strong>Full drive:</strong> The clip buffer no longer crashes the engine. The reason is in <code>buffer-status</code> under <code>error</code>, and it continues on its own once there is space again.</li>
+<li><strong>No gaps in the clip:</strong> While the screen is not accessible for a moment (UAC prompt, lock screen), the last picture keeps running.</li>
+<li><strong>No half files:</strong> A clip gets its final name only once it is complete. Until then it ends in <code>.mp4.part</code>.</li>
+<li><strong>Long recordings:</strong> A crash costs at most the last 2 minutes. <code>record-recover</code> rescues the rest.</li>
+<li><strong>Audio errors disappear</strong> from the status once they stop occurring.</li>
+</ul>
+<p><strong>For your app:</strong> The protocol is unchanged. If you use the Rust library: <code>stop_buffer</code> no longer warms up screenshots, call <code>warm_up</code> if you need it.</p>
+<!-- /release 1.2.0 -->
 <h3>Added before that</h3>
 <ul>
 <li><strong>Recording without a fixed length:</strong> <code>record-start</code> and <code>record-stop</code>, next to the running buffer. <code>record-recover</code> rescues files after a crash.</li>

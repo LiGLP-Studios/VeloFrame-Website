@@ -56,7 +56,7 @@
 <main id="inhalt" tabindex="-1">
 <section id="ueberblick">
 <h1>VeloFrame einbauen</h1>
-<p>Diese Doku gilt für Version 1.1.0 unter Windows 10 und 11.</p>
+<p>Diese Doku gilt für Version 1.2.0 unter Windows 10 und 11.</p>
 <p>VeloFrame ist die Aufnahme-Engine, die wir für ClipHub geschrieben haben. Sie hat keine Oberfläche: Hotkeys, Einstellungen und Anzeige sind Sache deiner App. VeloFrame bekommt fertige Anfragen und liefert Dateien und Messwerte zurück.</p>
 <p>Es gibt zwei Wege, sie einzubauen:</p>
 <ul>
@@ -68,6 +68,20 @@
 
 <section id="neu">
 <h2>Neuerungen</h2>
+<!-- release 1.2.0 -->
+<h3>Version 1.2.0: schneller und zuverlässiger</h3>
+<p><strong>Clips sind schneller geschrieben, die Engine antwortet sofort nach dem Start,</strong> und die Fälle, in denen ein Clip kaputt oder lückenhaft war, sind behoben. Fertig gebaut zum Herunterladen auf <a href="https://github.com/LiGLP-Studios/VeloFrame/releases/tag/v1.2.0">GitHub</a>.</p>
+<ul>
+<li><strong>Schreiben in weniger als der halben Zeit:</strong> 130&nbsp;ms statt 274&nbsp;ms für eine MP4-Datei mit 100&nbsp;MB (<code>veloframe-bench mp4</code>, nur der MP4-Writer).</li>
+<li><strong>Antwort sofort nach dem Start:</strong> Vorher öffnete die Engine erst alle Bildschirme, das dauerte rund 0,7&nbsp;s und bei schlafendem Monitor über 3&nbsp;s. Jetzt wärmt sie vor, sobald 500&nbsp;ms keine Anfrage kam und der Puffer nicht läuft.</li>
+<li><strong>Volles Laufwerk:</strong> Der Clip-Puffer bringt die Engine nicht mehr zum Absturz. Der Grund steht in <code>buffer-status</code> unter <code>error</code>, und sobald wieder Platz ist, geht es von selbst weiter.</li>
+<li><strong>Keine Lücken im Clip:</strong> Ist der Bildschirm kurz nicht erreichbar (UAC-Abfrage, Sperrbildschirm), läuft das letzte Bild weiter.</li>
+<li><strong>Keine halben Dateien:</strong> Ein Clip bekommt seinen endgültigen Namen erst, wenn er fertig ist. Bis dahin endet er auf <code>.mp4.part</code>.</li>
+<li><strong>Lange Aufnahmen:</strong> Ein Absturz kostet höchstens die letzten 2 Minuten. Den Rest rettet <code>record-recover</code>.</li>
+<li><strong>Tonfehler verschwinden wieder</strong> aus dem Status, sobald sie nicht mehr auftreten.</li>
+</ul>
+<p><strong>Für deine App:</strong> Das Protokoll ist unverändert. Wer die Rust-Bibliothek nutzt: <code>stop_buffer</code> wärmt die Screenshots nicht mehr vor, ruf dafür bei Bedarf <code>warm_up</code> auf.</p>
+<!-- /release 1.2.0 -->
 <h3>Davor dazugekommen</h3>
 <ul>
 <li><strong>Aufnahme ohne feste Länge:</strong> <code>record-start</code> und <code>record-stop</code>, neben dem laufenden Puffer. <code>record-recover</code> rettet Dateien nach einem Absturz.</li>
