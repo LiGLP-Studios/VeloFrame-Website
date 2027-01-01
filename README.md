@@ -24,7 +24,21 @@ npm run preview   # check dist/ at http://localhost:5191
 | `src/pieces/` | The small models between the text: chip, gauge and plug |
 | `src/builder.js` | Builds the `buffer-start` line on the start page |
 | `src/*.css` | `tokens.css` (colors, type), `home.css`, `docs.css` |
+| `releases/` | The news of each VeloFrame release, as text in German and English |
+| `tools/release.mjs` | Puts them into the docs and the site online |
 | `public/` | Logos and files that are served unchanged |
+
+## After a VeloFrame release
+
+Write `releases/<version>.de.md` and `releases/<version>.en.md` (first line `# Title`), then:
+
+```
+node tools/release.mjs 1.2.0             # preview, changes nothing
+node tools/release.mjs 1.2.0 --write     # puts the news into both docs pages and builds
+node tools/release.mjs 1.2.0 --publish   # the same, uploads the site and checks the live pages
+```
+
+`--publish` needs a release of that version on GitHub and [Wrangler](https://developers.cloudflare.com/workers/wrangler/) logged in to Cloudflare. Set `WRANGLER_DIR` if Wrangler is installed in another folder. Facts elsewhere in the docs (commands, benchmarks) are changed by hand.
 
 ## The ring
 
