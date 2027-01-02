@@ -56,7 +56,7 @@
 <main id="inhalt" tabindex="-1">
 <section id="ueberblick">
 <h1>VeloFrame einbauen</h1>
-<p>Diese Doku gilt für Version 1.2.0 unter Windows 10 und 11.</p>
+<p>Diese Doku gilt für Version 1.2.1 unter Windows 10 und 11.</p>
 <p>VeloFrame ist die Aufnahme-Engine, die wir für ClipHub geschrieben haben. Sie hat keine Oberfläche: Hotkeys, Einstellungen und Anzeige sind Sache deiner App. VeloFrame bekommt fertige Anfragen und liefert Dateien und Messwerte zurück.</p>
 <p>Es gibt zwei Wege, sie einzubauen:</p>
 <ul>
@@ -68,6 +68,18 @@
 
 <section id="neu">
 <h2>Neuerungen</h2>
+<!-- release 1.2.1 -->
+<h3>Version 1.2.1: Clips ohne Hänger</h3>
+<p><strong>Ein Clip blieb beim Speichern manchmal 5 Sekunden hängen. Das ist behoben.</strong> Außerdem warten Screenshots nicht mehr auf einen Clip, und lauter Ton wird nicht mehr abgeschnitten. Fertig gebaut zum Herunterladen auf <a href="https://github.com/LiGLP-Studios/VeloFrame/releases/tag/v1.2.1">GitHub</a>.</p>
+<ul>
+<li><strong>Kein Hänger beim Speichern:</strong> Der NVIDIA-Encoder konnte blockieren, während noch fertige Bilder auf Abholung warteten. Im nachgestellten Test hingen vorher 4 von 260 Clips, jetzt keiner.</li>
+<li><strong>Screenshots warten nicht:</strong> Ein Screenshot zusammen mit einem 10-Sekunden-Clip dauert 63&nbsp;ms statt 556&nbsp;ms. Clips werden jetzt auf einem eigenen Thread geschrieben, und jeder endet genau dann, wann er angefordert wurde.</li>
+<li><strong>Lauter Ton:</strong> Sind Spiel und Mikrofon zusammen zu laut, wird der Ton kurz leiser gemacht statt abgeschnitten.</li>
+<li><strong>Schneller geschrieben:</strong> 73&nbsp;ms statt 109&nbsp;ms für eine MP4-Datei mit 100&nbsp;MB (<code>veloframe-bench mp4</code>, nur der MP4-Writer). Der Inhalt ist Byte für Byte gleich.</li>
+<li><strong>Neustart des Grafiktreibers:</strong> Der Puffer endet mit einer klaren Meldung, statt endlos Fehler zu melden. Clips von davor lassen sich noch speichern. Getestet mit nachgestelltem Ausfall.</li>
+</ul>
+<p><strong>Für deine App:</strong> Ordne Antworten über die <code>id</code> zu, nicht über die Reihenfolge: Die Antwort auf <code>save-clip</code> kann jetzt nach späteren Anfragen kommen. Wird <code>running</code> in <code>buffer-status</code> zu <code>false</code>, starte den Puffer mit <code>buffer-start</code> neu.</p>
+<!-- /release 1.2.1 -->
 <!-- release 1.2.0 -->
 <h3>Version 1.2.0: schneller und zuverlässiger</h3>
 <p><strong>Clips sind schneller geschrieben, die Engine antwortet sofort nach dem Start,</strong> und die Fälle, in denen ein Clip kaputt oder lückenhaft war, sind behoben. Fertig gebaut zum Herunterladen auf <a href="https://github.com/LiGLP-Studios/VeloFrame/releases/tag/v1.2.0">GitHub</a>.</p>

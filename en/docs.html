@@ -56,7 +56,7 @@
 <main id="inhalt" tabindex="-1">
 <section id="overview">
 <h1>Build VeloFrame into your app</h1>
-<p>These docs cover version 1.2.0 on Windows 10 and 11.</p>
+<p>These docs cover version 1.2.1 on Windows 10 and 11.</p>
 <p>VeloFrame is the capture engine we wrote for ClipHub. It has no interface: hotkeys, settings and display are up to your app. VeloFrame takes finished requests and returns files and measurements.</p>
 <p>There are two ways to build it in:</p>
 <ul>
@@ -68,6 +68,18 @@
 
 <section id="whats-new">
 <h2>What’s new</h2>
+<!-- release 1.2.1 -->
+<h3>Version 1.2.1: clips without the hang</h3>
+<p><strong>Saving a clip sometimes hung for 5 seconds. That is fixed.</strong> Screenshots no longer wait for a clip either, and loud sound is no longer cut off. Ready-built download on <a href="https://github.com/LiGLP-Studios/VeloFrame/releases/tag/v1.2.1">GitHub</a>.</p>
+<ul>
+<li><strong>No hang when saving:</strong> The NVIDIA encoder could block while finished frames were still waiting to be fetched. In the simulated test 4 of 260 clips hung before, now none.</li>
+<li><strong>Screenshots don't wait:</strong> A screenshot requested together with a 10 second clip takes 63&nbsp;ms instead of 556&nbsp;ms. Clips are now written on their own thread, and each one ends at the moment it was requested.</li>
+<li><strong>Loud sound:</strong> When game and microphone together are too loud, the sound is turned down for a moment instead of being cut off.</li>
+<li><strong>Written faster:</strong> 73&nbsp;ms instead of 109&nbsp;ms for a 100&nbsp;MB MP4 file (<code>veloframe-bench mp4</code>, MP4 writer only). The content is the same byte for byte.</li>
+<li><strong>Graphics driver reset:</strong> The buffer ends with a clear message instead of reporting errors forever. Clips from before can still be saved. Tested with a simulated loss.</li>
+</ul>
+<p><strong>For your app:</strong> Match answers by their <code>id</code>, not by their order: the answer to <code>save-clip</code> can now arrive after later requests. If <code>running</code> in <code>buffer-status</code> turns <code>false</code>, start the buffer again with <code>buffer-start</code>.</p>
+<!-- /release 1.2.1 -->
 <!-- release 1.2.0 -->
 <h3>Version 1.2.0: faster and more reliable</h3>
 <p><strong>Clips are written faster, the engine answers right after start,</strong> and the cases in which a clip ended up broken or with a gap are fixed. Ready-built download on <a href="https://github.com/LiGLP-Studios/VeloFrame/releases/tag/v1.2.0">GitHub</a>.</p>
